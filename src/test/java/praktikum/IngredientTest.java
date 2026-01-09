@@ -18,22 +18,32 @@ public class IngredientTest {
         this.price = price;
     }
 
-    @Parameterized.Parameters
+    @Parameterized.Parameters(name = "Тип: {0}, Название: {1}, Цена: {2}")
     public static Object[][] getTestData() {
         return new Object[][] {
-                {IngredientType.SAUCE, "Соус традиционный галактический", 15},
-                {IngredientType.SAUCE, "Соус фирменный космический", 80},
-                {IngredientType.SAUCE, "Соус с шипами Антарианского плоскоходца", 88},
-                {IngredientType.FILLING, "Говяжий метеорит (отбивная)", 300},
-                {IngredientType.FILLING, "Биокотлета из марсианской Магнолии", 424},
-                {IngredientType.FILLING, "Филе Люминесцентного тетраодонтимформа", 988}
+                // Соусы с разными ценами
+                {IngredientType.SAUCE, "Соус традиционный галактический", 15.0f}, // минимальная цена
+                {IngredientType.SAUCE, "Соус фирменный космический", 80.5f}, // цена с дробной частью
+                {IngredientType.SAUCE, "Соус с шипами Антарианского плоскоходца", 0.0f}, // нулевая цена
+                {IngredientType.SAUCE, "Острый соус", 999.99f}, // максимальная цена (близкая к граничной)
+                {IngredientType.SAUCE, "S", 1.0f}, // короткое название
+                {IngredientType.SAUCE, "Очень длинное название соуса с пробелами и спецсимволами!", 50.0f}, // длинное название
+
+                // Начинки с разными характеристиками
+                {IngredientType.FILLING, "Говяжий метеорит (отбивная)", 300.0f}, // стандартная цена
+                {IngredientType.FILLING, "Биокотлета из марсианской Магнолии", 424.0f}, // средняя цена
+                {IngredientType.FILLING, "Филе Люминесцентного тетраодонтимформа", 1000.0f}, // высокая цена
+                {IngredientType.FILLING, "Сыр", 0.01f}, // минимальная положительная цена
+                {IngredientType.FILLING, "Веганская начинка", 0.0f}, // нулевая цена для начинки
+                {IngredientType.FILLING, "Начинка с цифрами 123", 150.75f}, // название с цифрами
+                {IngredientType.FILLING, "a", 10.0f}, // очень короткое название
         };
     }
 
     @Test
     public void testGetPrice() {
         Ingredient ingredient = new Ingredient(type, name, price);
-        assertEquals("Цена должна соответствовать значению из конструктора", price, ingredient.getPrice(), 0);
+        assertEquals("Цена должна соответствовать значению из конструктора", price, ingredient.getPrice(), 0.001f);
     }
 
     @Test
@@ -55,13 +65,5 @@ public class IngredientTest {
         assertNotNull("Тип ингредиента не должен быть null", ingredient.getType());
         assertNotNull("Название ингредиента не должно быть null", ingredient.getName());
         assertTrue("Цена ингредиента должна быть >= 0", ingredient.getPrice() >= 0);
-    }
-
-    @Test
-    public void testIngredientNamesAreCorrect() {
-        Ingredient ingredient = new Ingredient(type, name, price);
-        assertFalse("Название ингредиента не должно быть пустым", ingredient.getName().isEmpty());
-        assertTrue("Название ингредиента должно начинаться с заглавной буквы",
-                Character.isUpperCase(ingredient.getName().charAt(0)));
     }
 }

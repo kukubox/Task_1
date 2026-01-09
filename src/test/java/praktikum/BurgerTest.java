@@ -1,156 +1,96 @@
 package praktikum;
-
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-import static org.junit.Assert.*;
-import static org.mockito.Mockito.*;
-
-@RunWith(Parameterized.class)
+import org.mockito.junit.MockitoJUnitRunner;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.when;
+@RunWith(MockitoJUnitRunner.class)
 public class BurgerTest {
-
-    private Burger burger;
-
+    public Burger burger;
     @Mock
-    private Bun mockBun;
-
-    private final String bunName;
-    private final float bunPrice;
-    private final List<Ingredient> ingredients;
-    private final float expectedPrice;
-    private final String expectedReceipt;
-
-    public BurgerTest(String bunName, float bunPrice, List<Ingredient> ingredients,
-                      float expectedPrice, String expectedReceipt) {
-        this.bunName = bunName;
-        this.bunPrice = bunPrice;
-        this.ingredients = ingredients;
-        this.expectedPrice = expectedPrice;
-        this.expectedReceipt = expectedReceipt;
-    }
-
+    private Bun bun;
+    @Mock
+    private Ingredient ingredient0;
+    @Mock
+    private Ingredient ingredient1;
+    @Mock
+    private Ingredient ingredient2;
     @Before
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
+    public void makeBurger() {
         burger = new Burger();
-
-        mockBun = mock(Bun.class);
-        when(mockBun.getName()).thenReturn(bunName);
-        when(mockBun.getPrice()).thenReturn(bunPrice);
-        burger.setBuns(mockBun);
-
-        for (Ingredient ingredient : ingredients) {
-            burger.addIngredient(ingredient);
-        }
     }
-
-    @Parameterized.Parameters
-    public static Collection<Object[]> data() {
-        return Arrays.asList(new Object[][]{
-                {
-                        "Флюоресцентная булка R2-D3",
-                        988,
-                        Arrays.asList(
-                                createMockIngredient(IngredientType.SAUCE, "Соус Spicy-X", 90),
-                                createMockIngredient(IngredientType.FILLING, "Говяжий метеорит (отбивная)", 3000)
-                        ),
-                        5066,
-                        "(==== Флюоресцентная булка R2-D3 ====)\n" +
-                                "= sauce Соус Spicy-X =\n" +
-                                "= filling Говяжий метеорит (отбивная) =\n" +
-                                "(==== Флюоресцентная булка R2-D3 ====)\n\n" +
-                                "Price: 5066,000000\n"
-                },
-                {
-                        "Краторная булка N-200i",
-                        1255,
-                        Arrays.asList(
-                                createMockIngredient(IngredientType.SAUCE, "Традиционный галактический соус", 15),
-                                createMockIngredient(IngredientType.FILLING, "Биокотлета из марсианской Магнолии", 424)
-                        ),
-                        2949,
-                        "(==== Краторная булка N-200i ====)\n" +
-                                "= sauce Традиционный галактический соус =\n" +
-                                "= filling Биокотлета из марсианской Магнолии =\n" +
-                                "(==== Краторная булка N-200i ====)\n\n" +
-                                "Price: 2949,000000\n"
-                },
-                {
-                        "Флюоресцентная булка R2-D3",
-                        988,
-                        Arrays.asList(),
-                        1976,
-                        "(==== Флюоресцентная булка R2-D3 ====)\n" +
-                                "(==== Флюоресцентная булка R2-D3 ====)\n\n" +
-                                "Price: 1976,000000\n"
-                }
-        });
-    }
-
-    private static Ingredient createMockIngredient(IngredientType type, String name, float price) {
-        Ingredient mockIngredient = mock(Ingredient.class);
-        when(mockIngredient.getType()).thenReturn(type);
-        when(mockIngredient.getName()).thenReturn(name);
-        when(mockIngredient.getPrice()).thenReturn(price);
-        return mockIngredient;
-    }
-
     @Test
-    public void testGetPrice() {
-        assertEquals(expectedPrice, burger.getPrice(), 0.0f);
+    public void setBunsTest() {
+        burger.setBuns(bun);
+        when(bun.getName()).thenReturn("Название булочки");
+        assertEquals("Установлена не верная булочка","Название булочки", burger.bun.getName());
     }
-
     @Test
-    public void testGetReceipt() {
-        String actualReceipt = burger.getReceipt().replace("\r\n", "\n");
-        String expected = expectedReceipt.replace("\r\n", "\n");
-        assertEquals(expected, actualReceipt);
+    public void addIngredientTest() {
+        burger.addIngredient(ingredient0);
+        assertEquals("В бургер было добавлено " + burger.ingredients.size() + " ингредиентов, ожидалось добавление 1 ингредиента", 1, burger.ingredients.size());
+        assertTrue("Ингредиент не был добавлен в бургер", burger.ingredients.contains(ingredient0));
     }
-
     @Test
-    public void testAddIngredient() {
-        int initialSize = burger.ingredients.size();
-        Ingredient newIngredient = createMockIngredient(IngredientType.SAUCE, "Соус фирменный Space Sauce", 80);
-        burger.addIngredient(newIngredient);
-        assertEquals(initialSize + 1, burger.ingredients.size());
-        assertTrue(burger.ingredients.contains(newIngredient));
+    public void removeIngredientTest() {
+        burger.ingredients.add(ingredient0);
+        burger.ingredients.add(ingredient1);
+        burger.ingredients.add(ingredient2);
+        burger.removeIngredient(1);
+        assertEquals("Из бургера не был удален ингредиент", 2, burger.ingredients.size());
+        assertTrue("Из бургера был удален не верный ингредиент", burger.ingredients.contains(ingredient0) && burger.ingredients.contains(ingredient2) && !burger.ingredients.contains(ingredient1));
     }
-
     @Test
-    public void testRemoveIngredient() {
-        if (!burger.ingredients.isEmpty()) {
-            int initialSize = burger.ingredients.size();
-            burger.removeIngredient(0);
-            assertEquals(initialSize - 1, burger.ingredients.size());
-        }
+    public void moveIngredientTest() {
+        burger.ingredients.add(ingredient0);
+        burger.ingredients.add(ingredient1);
+        burger.ingredients.add(ingredient2);
+        burger.moveIngredient(1, 0);
+        assertEquals("В бургере не верное число ингредиентов", 3, burger.ingredients.size());
+        assertTrue("В бургере находится не верный ингредиент", burger.ingredients.contains(ingredient0) && burger.ingredients.contains(ingredient1) && burger.ingredients.contains(ingredient2));
+        assertEquals("Ингредиент не был перемещен на новое место", burger.ingredients.get(0), ingredient1);
+        assertEquals("Ингредиент не был перемещен со старого места", burger.ingredients.get(1), ingredient0);
     }
-
     @Test
-    public void testMoveIngredient() {
-        if (burger.ingredients.size() > 1) {
-            Ingredient first = burger.ingredients.get(0);
-            Ingredient second = burger.ingredients.get(1);
-            burger.moveIngredient(0, 1);
-            assertEquals(second, burger.ingredients.get(0));
-            assertEquals(first, burger.ingredients.get(1));
-        }
+    public void getPrice() {
+        burger.bun = bun;
+        burger.ingredients.add(ingredient0);
+        burger.ingredients.add(ingredient1);
+        burger.ingredients.add(ingredient2);
+        when(bun.getPrice()).thenReturn(50.0F);
+        when(ingredient0.getPrice()).thenReturn(20.0F);
+        when(ingredient1.getPrice()).thenReturn(25.0F);
+        when(ingredient2.getPrice()).thenReturn(5.0F);
+        float expectedPrice = 150.0F;
+        assertEquals("Ожидалась итоговая цена " + expectedPrice + ", но была получена " + burger.getPrice(), expectedPrice, burger.getPrice(), 0);
     }
-
     @Test
-    public void testSetBuns() {
-        Bun newBun = mock(Bun.class);
-        when(newBun.getName()).thenReturn("Краторная булка N-200i");
-        when(newBun.getPrice()).thenReturn(1255f);
-
-        burger.setBuns(newBun);
-        assertEquals(newBun, burger.bun);
+    public void getReceiptTest() {
+        burger.bun = bun;
+        burger.ingredients.add(ingredient0);
+        burger.ingredients.add(ingredient1);
+        burger.ingredients.add(ingredient2);
+        when(bun.getName()).thenReturn("bun");
+        when(ingredient0.getType()).thenReturn(IngredientType.FILLING);
+        when(ingredient1.getType()).thenReturn(IngredientType.FILLING);
+        when(ingredient2.getType()).thenReturn(IngredientType.SAUCE);
+        when(ingredient0.getName()).thenReturn("ingredient0");
+        when(ingredient1.getName()).thenReturn("ingredient1");
+        when(ingredient2.getName()).thenReturn("ingredient2");
+        when(bun.getPrice()).thenReturn(50.0F);
+        when(ingredient0.getPrice()).thenReturn(20.0F);
+        when(ingredient1.getPrice()).thenReturn(25.0F);
+        when(ingredient2.getPrice()).thenReturn(5.0F);
+        String expectedReceipt = "(==== bun ====)\r\n" +
+                "= filling ingredient0 =\r\n" +
+                "= filling ingredient1 =\r\n"    +
+                "= sauce ingredient2 =\r\n" +
+                "(==== bun ====)\r\n" +
+                "\r\n" +
+                "Price: 150,000000\r\n";
+        assertEquals("Ожидался чек вида\n" + expectedReceipt + "\nБыл получен чек вида\n" + burger.getReceipt(), expectedReceipt, burger.getReceipt());
     }
 }

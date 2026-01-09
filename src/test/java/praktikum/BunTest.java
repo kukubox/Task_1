@@ -1,55 +1,61 @@
 package praktikum;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
 
 import static org.junit.Assert.*;
 
+@RunWith(Parameterized.class)
 public class BunTest {
+
+    private static final float DELTA = 0.001f;
+
+    private final String name;
+    private final float price;
+
+    public BunTest(String name, float price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    @Parameterized.Parameters(name = "Тестирование булки: {0} с ценой {1}")
+    public static Object[][] getBunData() {
+        return new Object[][] {
+                {"Краторная булка N-200i", 1255f},
+                {"Флюоресцентная булка R2-D3", 988f},
+                {"Краторная булка N-200i", -1255f},
+                {"Флюоресцентная булка R2-D3", 0f},
+                {"", 1255f},
+                {null, 1255f}
+        };
+    }
 
     // Тесты на метод getName
     @Test
     public void testGetNameReturnsCorrectValue() {
-
-        String expectedName = "Краторная булка N-200i";
-        float price = 1255f;
-        Bun bun = new Bun(expectedName, price);
-        String actualName = bun.getName();
-        assertEquals(expectedName, actualName);
+        Bun bun = new Bun(name, price);
+        assertEquals(name, bun.getName());
     }
+
+    // Параметризованный тест на метод getPrice
+    @Test
+    public void testGetPrice() {
+        Bun bun = new Bun(name, price);
+        assertEquals("Неверная цена для булки: " + name, price, bun.getPrice(), DELTA);
+    }
+
+    // Дополнительные тесты для edge cases (не параметризованные)
 
     @Test
     public void testGetNameWhenNameIsNull() {
-
         Bun bun = new Bun(null, 1255f);
-        String actualName = bun.getName();
-        assertNull(actualName);
+        assertNull(bun.getName());
     }
 
     @Test
     public void testGetNameWithEmptyString() {
-
         Bun bun = new Bun("", 1255f);
-        String actualName = bun.getName();
-        assertEquals("", actualName);
+        assertEquals("", bun.getName());
     }
-
-    // Тесты на метод getPrice
-    @Test
-    public void testGetPriceWithCorrectPrice() {
-        Bun bun = new Bun("Флюоресцентная булка R2-D3", 988f);
-        assertEquals(988f, bun.getPrice(), 0.001f);
-    }
-
-    @Test
-    public void testGetPriceWithNegativePrice() {
-        Bun bun = new Bun("Краторная булка N-200i", -1255f);
-        assertEquals(-1255f, bun.getPrice(), 0.001f);
-    }
-
-    @Test
-    public void testGetPriceWithZeroPrice() {
-        Bun bun = new Bun("Флюоресцентная булка R2-D3", 0);
-        assertEquals(0, bun.getPrice(), 0.001f);
-    }
-
 }
